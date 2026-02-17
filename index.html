@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>رمضان كريم</title>
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+    <script src="https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            touch-action: none;
+        }
+        #control-panel {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            width: 160px;
+            height: 180px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #ffd700;
+            border-radius: 20px;
+            backdrop-filter: blur(5px);
+            z-index: 200;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px 5px;
+            transition: transform 0.3s ease;
+        }
+        #control-panel.hidden {
+            transform: translateX(-120%);
+        }
+        .joystick-area {
+            width: 110px;
+            height: 110px;
+            background: rgba(255, 215, 0, 0.1);
+            border: 2px solid #ffd700;
+            border-radius: 50%;
+            position: relative;
+            margin: 5px auto;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.6);
+            background-image: 
+                linear-gradient(rgba(255,215,0,0.3) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,215,0,0.3) 1px, transparent 1px);
+            background-size: 20px 20px;
+            background-position: center;
+        }
+        .joystick-knob {
+            width: 25px;
+            height: 25px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            cursor: grab;
+            border: none;
+            background: none;
+            touch-action: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23ffd700' stroke='%23ffffff' stroke-width='5' /%3E%3Ccircle cx='50' cy='50' r='20' fill='%23b8860b' stroke='%23ffffff' stroke-width='3' /%3E%3C/svg%3E");
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            filter: drop-shadow(0 0 8px gold);
+        }
+        .joystick-knob:active {
+            cursor: grabbing;
+            filter: drop-shadow(0 0 12px orange);
+        }
+        .zoom-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 5px;
+        }
+        .zoom-buttons button {
+            background: #ffd700;
+            color: black;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s, background 0.2s;
+            box-shadow: 0 0 15px gold;
+            border: 1px solid white;
+        }
+        .zoom-buttons button:hover {
+            transform: scale(1.1);
+            background: #ffc800;
+        }
+        #toggle-control-btn {
+            position: absolute;
+            left: 200px;
+            top: 30px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #ffd700;
+            border-radius: 50px;
+            width: 45px;
+            height: 45px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 210;
+            box-shadow: 0 0 20px rgba(255,215,0,0.3);
+            transition: all 0.2s;
+            padding: 0;
+            color: #ffd700; 
+        }
+        #toggle-control-btn svg {
+            width: 28px;
+            height: 28px;
+            fill: currentColor; 
+            transition: fill 0.2s;
+        }
+        #toggle-control-btn:hover {
+            background: #ffd700;
+            color: black; 
+        }
+
+        #info-panel {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.9);
+            color: #ffd700;
+            border: 2px solid #ffd700;
+            border-radius: 15px;
+            padding: 10px 15px;
+            max-width: 260px;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.4);
+            display: none;
+            z-index: 100;
+            font-size: 14px;
+            line-height: 1.5;
+            transition: opacity 0.3s ease;
+            pointer-events: auto;
+        }
+        #info-panel.active {
+            display: block;
+            animation: fadeInUp 0.4s;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        #info-panel h3 {
+            margin: 0 0 8px 0;
+            color: #ffd700;
+            border-bottom: 1px solid #ffd700;
+            padding-bottom: 5px;
+            font-size: 18px;
+            text-align: center;
+        }
+        #info-panel p {
+            margin: 5px 0;
+            color: #fff;
+            font-size: 13px;
+        }
+        #info-panel .close-btn {
+            position: absolute;
+            top: 2px;
+            left: 8px;
+            font-size: 22px;
+            cursor: pointer;
+            color: #ffd700;
+            background: none;
+            border: none;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+        #info-panel .close-btn:hover {
+            transform: scale(1.2);
+        }
+        #info-panel .muslim-yes {
+            color: #4caf50;
+            font-weight: bold;
+        }
+        #info-panel .muslim-no {
+            color: #f44336;
+            font-weight: bold;
+        }
+        #info-panel .ramadan-message {
+            text-align: center;
+            margin-top: 10px;
+            padding-top: 5px;
+            border-top: 1px dashed #ffd700;
+            font-size: 16px;
+            color: #ffd700;
+            letter-spacing: 1px;
+        }
+        #info-panel .no-info {
+            text-align: center;
+            font-size: 18px;
+            color: #ffd700;
+            margin: 15px 0;
+        }
+        #remaining-time {
+            color: #ffd700;
+            font-weight: bold;
+            text-align: center;
+            background: rgba(255,215,0,0.1);
+            padding: 5px;
+            border-radius: 10px;
+        }
+
+        #country-list-container {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 260px;
+            z-index: 150;
+            transition: transform 0.3s ease;
+        }
+        #country-list-container.hidden {
+            transform: translateX(calc(100% + 20px));
+        }
+        #toggle-list-btn {
+            position: absolute;
+            top: 20px;
+            right: 280px;
+            background: rgba(0, 0, 0, 0.8);
+            color: #ffd700;
+            border: 2px solid #ffd700;
+            border-radius: 50px;
+            width: 45px;
+            height: 45px;
+            font-size: 22px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 160;
+            box-shadow: 0 0 20px rgba(255,215,0,0.3);
+            transition: all 0.2s;
+        }
+        #toggle-list-btn:hover {
+            background: #ffd700;
+            color: black;
+            transform: scale(1.1);
+        }
+        #country-list {
+            background: rgba(0, 0, 0, 0.85);
+            border: 2px solid #ffd700;
+            border-radius: 20px;
+            padding: 15px 12px;
+            overflow-y: auto;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+            scrollbar-width: thin;
+            scrollbar-color: #ffd700 #1a1a1a;
+            max-height: calc(100vh - 100px);
+            direction: ltr;
+        }
+        #country-list::-webkit-scrollbar {
+            width: 6px;
+        }
+        #country-list::-webkit-scrollbar-track {
+            background: #1a1a1a;
+            border-radius: 10px;
+        }
+        #country-list::-webkit-scrollbar-thumb {
+            background: #ffd700;
+            border-radius: 10px;
+        }
+        #country-list h2 {
+            color: #ffd700;
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 20px;
+            border-bottom: 1px solid #ffd700;
+            padding-bottom: 8px;
+            direction: rtl;
+        }
+        #countries-container {
+            direction: rtl;
+        }
+        .country-item {
+            color: white;
+            padding: 8px 10px;
+            margin: 4px 0;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+            font-weight: 500;
+            border: 1px solid transparent;
+            text-align: center;
+            background: rgba(255, 215, 0, 0.1);
+        }
+        .country-item:hover {
+            background: #ffd700;
+            color: black;
+            transform: scale(1.03);
+            border-color: #ffd700;
+            box-shadow: 0 0 15px gold;
+        }
+        .country-item.selected {
+            background: #ffd700;
+            color: black;
+            border: 1px solid white;
+        }
+        #loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #ffd700;
+            font-size: 24px;
+            background: rgba(0,0,0,0.7);
+            padding: 20px 40px;
+            border-radius: 50px;
+            border: 2px solid #ffd700;
+            z-index: 200;
+            transition: opacity 0.5s;
+        }
+
+        @media (max-width: 768px) {
+            #control-panel {
+                left: 10px;
+                top: 10px;
+                width: 130px;
+                height: 150px;
+            }
+            .joystick-area {
+                width: 90px;
+                height: 90px;
+                background-size: 15px 15px;
+            }
+            .joystick-knob {
+                width: 22px;
+                height: 22px;
+            }
+            .zoom-buttons button {
+                width: 32px;
+                height: 32px;
+                font-size: 20px;
+            }
+            #toggle-control-btn {
+                left: 150px;
+                top: 10px;
+                width: 40px;
+                height: 40px;
+            }
+            #toggle-control-btn svg {
+                width: 24px;
+                height: 24px;
+            }
+            #info-panel {
+                left: 10px;
+                bottom: 10px;
+                max-width: 200px;
+                padding: 8px 12px;
+                font-size: 12px;
+            }
+            #info-panel h3 {
+                font-size: 16px;
+            }
+            #country-list-container {
+                width: 200px;
+                top: 10px;
+                right: 10px;
+            }
+            #toggle-list-btn {
+                right: 220px;
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+                top: 10px;
+            }
+            #country-list {
+                max-height: calc(100vh - 80px);
+                padding: 12px 10px;
+            }
+            #country-list h2 {
+                font-size: 18px;
+                margin-bottom: 12px;
+            }
+            .country-item {
+                padding: 6px 8px;
+                font-size: 13px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            #control-panel {
+                width: 110px;
+                height: 130px;
+                left: 5px;
+                top: 5px;
+                padding: 6px 3px;
+            }
+            .joystick-area {
+                width: 70px;
+                height: 70px;
+                background-size: 12px 12px;
+            }
+            .joystick-knob {
+                width: 20px;
+                height: 20px;
+            }
+            .zoom-buttons {
+                gap: 8px;
+                margin-top: 2px;
+            }
+            .zoom-buttons button {
+                width: 28px;
+                height: 28px;
+                font-size: 18px;
+            }
+            #toggle-control-btn {
+                left: 120px;
+                top: 5px;
+                width: 35px;
+                height: 35px;
+            }
+            #toggle-control-btn svg {
+                width: 22px;
+                height: 22px;
+            }
+            #info-panel {
+                left: 5px;
+                bottom: 5px;
+                max-width: 160px;
+                padding: 5px 8px;
+                font-size: 11px;
+            }
+            #info-panel h3 {
+                font-size: 14px;
+                margin-bottom: 4px;
+            }
+            #info-panel p {
+                font-size: 11px;
+                margin: 3px 0;
+            }
+            #info-panel .close-btn {
+                font-size: 18px;
+                top: 0;
+                left: 4px;
+            }
+            #country-list-container {
+                width: 160px;
+                top: 5px;
+                right: 5px;
+            }
+            #toggle-list-btn {
+                right: 170px;
+                width: 35px;
+                height: 35px;
+                font-size: 18px;
+                top: 5px;
+            }
+            #country-list {
+                max-height: calc(100vh - 60px);
+                padding: 10px 8px;
+            }
+            #country-list h2 {
+                font-size: 16px;
+                margin-bottom: 8px;
+            }
+            .country-item {
+                padding: 4px 6px;
+                font-size: 12px;
+            }
+        }
+
+        @media (max-height: 600px) {
+            #control-panel {
+                top: 5px;
+            }
+            #toggle-control-btn {
+                top: 5px;
+            }
+            #country-list-container {
+                top: 5px;
+            }
+            #country-list {
+                max-height: calc(100vh - 60px);
+            }
+            #info-panel {
+                bottom: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="loading">جاري تحميل الخريطة</div>
+
+    <div id="control-panel" class="hidden">
+        <div class="joystick-area" id="joystick-area">
+            <div class="joystick-knob" id="joystick-knob"></div>
+        </div>
+        <div class="zoom-buttons">
+            <button id="zoom-out" title="تصغير">−</button>
+            <button id="zoom-in" title="تكبير">+</button>
+        </div>
+    </div>
+    <button id="toggle-control-btn" title="إخفاء/إظهار لوحة التحكم">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none"/>
+            <circle cx="12" cy="12" r="3" fill="currentColor"/>
+        </svg>
+    </button>
+
+    <div id="info-panel">
+        <button class="close-btn" onclick="document.getElementById('info-panel').classList.remove('active')">&times;</button>
+        <h3 id="country-name">الدولة</h3>
+        <div id="info-content">
+            <p id="ramadan-start">بداية شهر رمضان: --</p>
+            <p id="ramadan-end">نهاية شهر رمضان: --</p>
+            <p id="muslim-status">دولة مسلمة: --</p>
+            <p id="remaining-time">الوقت المتبقي لأذان المغرب: --</p>
+            <div class="ramadan-message">✨ رمضان كريم 🌙</div>
+        </div>
+        <div id="no-info-content" class="no-info" style="display: none;">
+            لا تتوفر معلومات
+        </div>
+    </div>
+
+    <div id="toggle-list-btn" title="إخفاء/إظهار القائمة">☰</div>
+    <div id="country-list-container" class="hidden">
+        <div id="country-list">
+            <h2 id="list-title">🌙 الدول المتوفرة</h2>
+            <div id="countries-container"></div>
+        </div>
+    </div>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.128.0/build/three.module.js"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x050510);
+
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        if (window.innerWidth <= 768) {
+            camera.position.set(0, 0, 280); 
+        } else {
+            camera.position.set(0, 0, 180);
+        }
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.sortObjects = true;
+        document.body.appendChild(renderer.domElement);
+
+        const ambientLight = new THREE.AmbientLight(0x404060);
+        scene.add(ambientLight);
+
+        const dirLight = new THREE.DirectionalLight(0xffeedd, 1.2);
+        dirLight.position.set(10, 20, 20);
+        scene.add(dirLight);
+
+        const backLight = new THREE.PointLight(0xffaa00, 0.4);
+        backLight.position.set(-20, -10, -30);
+        scene.add(backLight);
+
+        const fillLight = new THREE.PointLight(0x5577aa, 0.3);
+        fillLight.position.set(-20, 10, 30);
+        scene.add(fillLight);
+
+        function createStars() {
+            const geometry = new THREE.BufferGeometry();
+            const count = 3000;
+            const positions = new Float32Array(count * 3);
+            const colors = new Float32Array(count * 3);
+            
+            for (let i = 0; i < count; i++) {
+                const r = 300 + Math.random() * 200;
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.acos(2 * Math.random() - 1);
+                
+                positions[i*3] = r * Math.sin(phi) * Math.cos(theta);
+                positions[i*3+1] = r * Math.sin(phi) * Math.sin(theta);
+                positions[i*3+2] = r * Math.cos(phi);
+                
+                const color = new THREE.Color().setHSL(0.12, Math.random()*0.5, 0.7 + Math.random()*0.3);
+                colors[i*3] = color.r;
+                colors[i*3+1] = color.g;
+                colors[i*3+2] = color.b;
+            }
+            
+            geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+            
+            const material = new THREE.PointsMaterial({ size: 0.8, vertexColors: true, transparent: true, opacity: 0.9, depthWrite: false });
+            const stars = new THREE.Points(geometry, material);
+            scene.add(stars);
+        }
+        createStars();
+
+        const earthGroup = new THREE.Group();
+        scene.add(earthGroup);
+
+        const sphereRadius = 50;
+        const sphereGeometry = new THREE.SphereGeometry(sphereRadius, 64, 64);
+        
+        const sphereMaterial = new THREE.MeshPhongMaterial({
+            color: 0x111111,
+            emissive: 0x111111,
+            shininess: 15,
+            transparent: true,
+            opacity: 0.7,
+            side: THREE.DoubleSide,
+            depthWrite: true
+        });
+        
+        const earthSphere = new THREE.Mesh(sphereGeometry, sphereMaterial);
+        earthSphere.renderOrder = 1;
+        earthGroup.add(earthSphere);
+
+        const atmosGeometry = new THREE.SphereGeometry(sphereRadius + 0.5, 64, 64);
+        const atmosMaterial = new THREE.MeshPhongMaterial({
+            color: 0x222222,
+            transparent: true,
+            opacity: 0.15,
+            side: THREE.BackSide
+        });
+        const atmosphere = new THREE.Mesh(atmosGeometry, atmosMaterial);
+        atmosphere.renderOrder = 0;
+        earthGroup.add(atmosphere);
+
+        const targetCountries = [
+            { nameAr: "الأردن", nameEn: "Jordan", lat: 31.2, lng: 36.5 },
+            { nameAr: "الإمارات", nameEn: "United Arab Emirates", lat: 23.4, lng: 53.8 },
+            { nameAr: "البحرين", nameEn: "Bahrain", lat: 26.0, lng: 50.6 },
+            { nameAr: "الجزائر", nameEn: "Algeria", lat: 28.0, lng: 2.0 },
+            { nameAr: "السعودية", nameEn: "Saudi Arabia", lat: 23.9, lng: 45.1 },
+            { nameAr: "السودان", nameEn: "Sudan", lat: 16.0, lng: 30.0 },
+            { nameAr: "الصومال", nameEn: "Somalia", lat: 5.0, lng: 46.0 },
+            { nameAr: "العراق", nameEn: "Iraq", lat: 33.0, lng: 44.0 },
+            { nameAr: "الكويت", nameEn: "Kuwait", lat: 29.3, lng: 47.5 },
+            { nameAr: "المغرب", nameEn: "Morocco", lat: 32.0, lng: -6.0 },
+            { nameAr: "اليمن", nameEn: "Yemen", lat: 15.5, lng: 47.5 },
+            { nameAr: "تونس", nameEn: "Tunisia", lat: 34.0, lng: 9.0 },
+            { nameAr: "سوريا", nameEn: "Syria", lat: 35.0, lng: 38.0 },
+            { nameAr: "عُمان", nameEn: "Oman", lat: 21.0, lng: 57.0 },
+            { nameAr: "فلسطين", nameEn: "Palestine", lat: 31.9, lng: 35.2 },
+            { nameAr: "قطر", nameEn: "Qatar", lat: 25.3, lng: 51.2 },
+            { nameAr: "لبنان", nameEn: "Lebanon", lat: 33.9, lng: 35.5 },
+            { nameAr: "ليبيا", nameEn: "Libya", lat: 27.0, lng: 17.0 },
+            { nameAr: "مصر", nameEn: "Egypt", lat: 26.8, lng: 30.8 },
+            { nameAr: "موريتانيا", nameEn: "Mauritania", lat: 21.0, lng: -10.0 },
+            { nameAr: "جيبوتي", nameEn: "Djibouti", lat: 11.8, lng: 42.5 },
+            { nameAr: "جزر القمر", nameEn: "Comoros", lat: -11.8, lng: 43.2 },
+            { nameAr: "الولايات المتحدة", nameEn: "United States of America", lat: 38.0, lng: -97.0 },
+            { nameAr: "روسيا", nameEn: "Russia", lat: 60.0, lng: 90.0 },
+            { nameAr: "الصين", nameEn: "China", lat: 35.0, lng: 105.0 },
+            { nameAr: "الهند", nameEn: "India", lat: 22.0, lng: 79.0 },
+            { nameAr: "اليابان", nameEn: "Japan", lat: 36.0, lng: 138.0 },
+            { nameAr: "كوريا الجنوبية", nameEn: "South Korea", lat: 36.0, lng: 128.0 },
+            { nameAr: "إندونيسيا", nameEn: "Indonesia", lat: -2.0, lng: 118.0 },
+            { nameAr: "ماليزيا", nameEn: "Malaysia", lat: 3.0, lng: 102.0 },
+            { nameAr: "تركيا", nameEn: "Turkey", lat: 39.0, lng: 35.0 },
+            { nameAr: "إيران", nameEn: "Iran", lat: 32.0, lng: 53.0 },
+            { nameAr: "باكستان", nameEn: "Pakistan", lat: 30.0, lng: 70.0 },
+            { nameAr: "ألمانيا", nameEn: "Germany", lat: 51.0, lng: 10.0 },
+            { nameAr: "فرنسا", nameEn: "France", lat: 46.0, lng: 2.0 },
+            { nameAr: "إيطاليا", nameEn: "Italy", lat: 42.0, lng: 12.0 },
+            { nameAr: "إسبانيا", nameEn: "Spain", lat: 40.0, lng: -4.0 },
+            { nameAr: "المملكة المتحدة", nameEn: "United Kingdom", lat: 54.0, lng: -2.0 },
+            { nameAr: "البرازيل", nameEn: "Brazil", lat: -10.0, lng: -55.0 },
+            { nameAr: "الأرجنتين", nameEn: "Argentina", lat: -34.0, lng: -64.0 },
+            { nameAr: "أستراليا", nameEn: "Australia", lat: -25.0, lng: 135.0 },
+            { nameAr: "جنوب أفريقيا", nameEn: "South Africa", lat: -29.0, lng: 24.0 },
+            { nameAr: "نيجيريا", nameEn: "Nigeria", lat: 9.0, lng: 8.0 },
+            { nameAr: "كينيا", nameEn: "Kenya", lat: 1.0, lng: 38.0 }
+        ];
+
+        const totalCountries = targetCountries.length;
+        document.getElementById('list-title').innerHTML = ` الدول المتوفرة (${totalCountries} / 195)`;
+
+        function getRamadanInfo(countryNameAr) {
+            const dataMap = {
+                "مصر": { start: "19 فبراير 2026", end: "20 مارس 2026", muslim: true },
+                "السعودية": { start: "18 فبراير 2026", end: "19 مارس 2026", muslim: true },
+                "الإمارات": { start: "18 فبراير 2026", end: "19 مارس 2026", muslim: true },
+                "قطر": { start: "18 فبراير 2026", end: "19 مارس 2026", muslim: true },
+                "الكويت": { start: "18 فبراير 2026", end: "19 مارس 2026", muslim: true },
+                "البحرين": { start: "18 فبراير 2026", end: "19 مارس 2026", muslim: true },
+                "عُمان": { start: "19 فبراير 2026", end: "20 مارس 2026", muslim: true },
+                "اليمن": { start: "18 فبراير 2026", end: "19 مارس 2026", muslim: true },
+                "العراق": { start: "18 فبراير 2026", end: "19 مارس 2026", muslim: true },
+                "سوريا": { start: "18 فبراير 2026", end: "19 مارس 2026", muslim: true },
+                "لبنان": { start: "18 فبراير 2026", end: "19 مارس 2026", muslim: true },
+                "الأردن": { start: "19 فبراير 2026", end: "20 مارس 2026", muslim: true },
+                "فلسطين": { start: "18 فبراير 2026", end: "19 مارس 2026", muslim: true },
+                "ليبيا": { start: "19 فبراير 2026", end: "20 مارس 2026", muslim: true },
+                "تونس": { start: "19 فبراير 2026", end: "20 مارس 2026", muslim: true },
+                "الجزائر": { start: "19 فبراير 2026", end: "20 مارس 2026", muslim: true },
+                "المغرب": { start: "19 فبراير 2026", end: "20 مارس 2026", muslim: true },
+                "موريتانيا": { start: "19 فبراير 2026", end: "20 مارس 2026", muslim: true },
+                "السودان": { start: "19 فبراير 2026", end: "20 مارس 2026", muslim: true },
+                "الصومال": { start: "19 فبراير 2026", end: "20 مارس 2026", muslim: true },
+                "جيبوتي": { start: "19 فبراير 2026", end: "20 مارس 2026", muslim: true },
+                "جزر القمر": { start: "19 فبراير 2026", end: "20 مارس 2026", muslim: true },
+                "الولايات المتحدة": { start: "19 فبراير 2026", end: "20 مارس 2026", muslim: false },
+                "روسيا": { start: "19 فبراير 2026", end: "20 مارس 2026", muslim: false },
+                "الصين": { start: "19 فبراير 2026", end: "20 مارس 2026", muslim: false },
+                "الهند": { start: "19 فبراير 2026", end: "20 مارس 2026", muslim: false },
+                "اليابان": { start: "19 فبراير 2026", end: "20 مارس 2026", muslim: false },
+                "كوريا الجنوبية": { start: "19 فبراير 2026", end: "20 مارس 2026", muslim: false },
+                "إندونيسيا": { start: "19 فبريار 2026", end: "20 مارس 2026", muslim: true },
+                "ماليزيا": { start: "19 فبراير 2026", end: "20 مارس 2026", muslim: true },
+                "تركيا": { start: "19 فبراير 2026", end: "20 مارس 2026", muslim: true },
+                "إيران": { start: "19 فبراير 2026", end: "20 مارس 2026", muslim: true },
+                "باكستان": { start: "19 فبراير 2026", end: "20 مارس 2026", muslim: true },
+                "ألمانيا": { start: "19 فبراير 2026", end: "20 مارس 2026", muslim: false },
+                "فرنسا": { start: "19 فبراير 2026", end: "20 مارس 2026", muslim: false },
+                "إيطاليا": { start: "19 فبراير 2026", end: "20 مارس 2026", muslim: false },
+                "إسبانيا": { start: "19 فبراير 2026", end: "20 مارس 2026", muslim: false },
+                "المملكة المتحدة": { start: "19 فبراير 2026", end: "20 مارس 2026", muslim: false },
+                "البرازيل": { start: "19 فبراير 2026", end: "20 مارس 2026", muslim: false },
+                "الأرجنتين": { start: "19 فبراير 2026", end: "20 مارس 2026", muslim: false },
+                "أستراليا": { start: "19 فبراير 2026", end: "20 مارس 2026", muslim: false },
+                "جنوب أفريقيا": { start: "19 فبراير 2026", end: "20 مارس 2026", muslim: false },
+                "نيجيريا": { start: "19 فبراير 2026", end: "20 مارس 2026", muslim: true },
+                "كينيا": { start: "19 فبراير 2026", end: "20 مارس 2026", muslim: false }
+            };
+            return dataMap[countryNameAr] || null;
+        }
+
+        const countryLinesMap = new Map();
+        const goldMaterial = new THREE.LineBasicMaterial({ color: 0xffd700 });
+        const greenMaterial = new THREE.LineBasicMaterial({ color: 0x00ff00 });
+
+        function latLngToPosition(lng, lat, radius) {
+            const phi = (90 - lat) * Math.PI / 180;
+            const theta = lng * Math.PI / 180;
+            return new THREE.Vector3(
+                radius * Math.sin(phi) * Math.cos(theta),
+                radius * Math.cos(phi),
+                radius * Math.sin(phi) * Math.sin(theta)
+            );
+        }
+
+        fetch('https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('loading').style.opacity = '0';
+                setTimeout(() => document.getElementById('loading').style.display = 'none', 500);
+                
+                const features = data.features;
+                const enToAr = new Map();
+                targetCountries.forEach(c => enToAr.set(c.nameEn, c.nameAr));
+                enToAr.set('Palestine', 'فلسطين');
+                enToAr.set('West Bank', 'فلسطين');
+                enToAr.set('Gaza Strip', 'فلسطين');
+                enToAr.set('Israel', 'فلسطين');
+                
+                features.forEach(feature => {
+                    const geom = feature.geometry;
+                    const countryNameEn = feature.properties.ADMIN || feature.properties.name;
+                    
+                    let countryNameAr = enToAr.get(countryNameEn);
+                    if (!countryNameAr) return;
+                    
+                    if (geom.type === 'Polygon') {
+                        processPolygon(geom.coordinates, countryNameAr);
+                    } else if (geom.type === 'MultiPolygon') {
+                        geom.coordinates.forEach(polyCoords => processPolygon(polyCoords, countryNameAr));
+                    }
+                });
+
+                function processPolygon(coordinates, countryNameAr) {
+                    const outerRing = coordinates[0];
+                    if (!outerRing || outerRing.length < 3) return;
+                    
+                    const points = [];
+                    for (let i = 0; i < outerRing.length; i++) {
+                        const [lng, lat] = outerRing[i];
+                        if (Math.abs(lat) > 85) continue;
+                        const pos = latLngToPosition(lng, lat, sphereRadius + 0.2);
+                        points.push(pos);
+                    }
+                    
+                    if (points.length < 3) return;
+                    
+                    const first = points[0];
+                    const last = points[points.length-1];
+                    if (first.distanceTo(last) > 0.1) {
+                        points.push(first.clone());
+                    }
+                    
+                    const geometry = new THREE.BufferGeometry().setFromPoints(points);
+                    const line = new THREE.Line(geometry, goldMaterial);
+                    line.userData = { country: countryNameAr };
+                    line.renderOrder = 2;
+                    
+                    if (!countryLinesMap.has(countryNameAr)) {
+                        countryLinesMap.set(countryNameAr, []);
+                    }
+                    countryLinesMap.get(countryNameAr).push(line);
+                    
+                    earthGroup.add(line);
+                }
+                
+                buildCountryList();
+                console.log('تم رسم الحدود');
+            })
+            .catch(error => {
+                console.error('فشل التحميل:', error);
+                document.getElementById('loading').innerText = 'فشل التحميل، بيانات تجريبية';
+                addDummyBorders();
+            });
+
+        function addDummyBorders() {
+            const dummyData = [
+                { nameAr: "مصر", coords: [[25, 35], [35, 30], [30, 25], [25, 35]] },
+                { nameAr: "السعودية", coords: [[35, 30], [45, 30], [45, 20], [35, 20], [35, 30]] },
+                { nameAr: "الأردن", coords: [[35, 30], [39, 32], [36, 33], [35, 30]] },
+                { nameAr: "فلسطين", coords: [[34, 32], [35, 32], [35, 31], [34, 31], [34, 32]] }
+            ];
+            dummyData.forEach(item => {
+                const points = item.coords.map(([lng, lat]) => latLngToPosition(lng, lat, sphereRadius+0.2));
+                const geometry = new THREE.BufferGeometry().setFromPoints(points);
+                const line = new THREE.Line(geometry, goldMaterial);
+                line.userData = { country: item.nameAr };
+                if (!countryLinesMap.has(item.nameAr)) countryLinesMap.set(item.nameAr, []);
+                countryLinesMap.get(item.nameAr).push(line);
+                earthGroup.add(line);
+            });
+            buildCountryList();
+        }
+
+        function buildCountryList() {
+            const container = document.getElementById('countries-container');
+            container.innerHTML = '';
+            
+            const sorted = [...targetCountries];
+            sorted.sort((a, b) => a.nameAr.localeCompare(b.nameAr, 'ar'));
+            
+            const jordanIndex = sorted.findIndex(c => c.nameAr === 'الأردن');
+            if (jordanIndex > -1) {
+                const jordan = sorted.splice(jordanIndex, 1)[0];
+                sorted.unshift(jordan);
+            }
+            
+            sorted.forEach(c => {
+                const div = document.createElement('div');
+                div.className = 'country-item';
+                div.textContent = c.nameAr;
+                div.dataset.lat = c.lat;
+                div.dataset.lng = c.lng;
+                div.dataset.name = c.nameAr;
+                
+                div.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    flyToCountry(c.lat, c.lng);
+                    showCountryInfo(c.nameAr);
+                    setSelectedCountry(c.nameAr);
+                    
+                    document.querySelectorAll('.country-item').forEach(el => el.classList.remove('selected'));
+                    div.classList.add('selected');
+                });
+                
+                container.appendChild(div);
+            });
+        }
+
+        const joystickArea = document.getElementById('joystick-area');
+        const joystickKnob = document.getElementById('joystick-knob');
+        const zoomInBtn = document.getElementById('zoom-in');
+        const zoomOutBtn = document.getElementById('zoom-out');
+        let isDraggingJoystick = false;
+        
+        const maxOffset = 35;
+        
+        let autoRotateSpeed = 0.002;
+
+        let cameraDistance = camera.position.length();
+        const minDistance = 80;
+        const maxDistance = 300;
+        
+        function startDragJoystick(e) {
+            e.preventDefault();
+            isDraggingJoystick = true;
+        }
+        
+        function onDragJoystick(e) {
+            if (!isDraggingJoystick) return;
+            e.preventDefault();
+            
+            let clientX, clientY;
+            if (e.touches) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+            
+            const rect = joystickArea.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            
+            let dx = clientX - centerX;
+            let dy = clientY - centerY;
+            
+            const distance = Math.sqrt(dx*dx + dy*dy);
+            if (distance > maxOffset) {
+                dx = (dx / distance) * maxOffset;
+                dy = (dy / distance) * maxOffset;
+            }
+            
+            joystickKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+            
+            const speedFactor = 0.0025;
+            const rotY = dx * speedFactor;
+            const rotX = dy * speedFactor;
+            
+            earthGroup.rotation.y += rotY;
+            earthGroup.rotation.x += rotX;
+        }
+        
+        function stopDragJoystick() {
+            if (isDraggingJoystick) {
+                isDraggingJoystick = false;
+                joystickKnob.style.transform = 'translate(-50%, -50%)';
+            }
+        }
+        
+        joystickKnob.addEventListener('mousedown', startDragJoystick);
+        window.addEventListener('mousemove', onDragJoystick);
+        window.addEventListener('mouseup', stopDragJoystick);
+        
+        joystickKnob.addEventListener('touchstart', startDragJoystick, { passive: false });
+        window.addEventListener('touchmove', onDragJoystick, { passive: false });
+        window.addEventListener('touchend', stopDragJoystick);
+        window.addEventListener('touchcancel', stopDragJoystick);
+        
+        zoomInBtn.addEventListener('click', () => {
+            cameraDistance -= 10;
+            if (cameraDistance < minDistance) cameraDistance = minDistance;
+            camera.position.z = cameraDistance;
+        });
+        
+        zoomOutBtn.addEventListener('click', () => {
+            cameraDistance += 10;
+            if (cameraDistance > maxDistance) cameraDistance = maxDistance;
+            camera.position.z = cameraDistance;
+        });
+        
+        const toggleControlBtn = document.getElementById('toggle-control-btn');
+        const controlPanel = document.getElementById('control-panel');
+        toggleControlBtn.addEventListener('click', () => {
+            controlPanel.classList.toggle('hidden');
+        });
+
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+
+        function onClick(event) {
+            const rect = renderer.domElement.getBoundingClientRect();
+            let clientX, clientY;
+            
+            if (event.touches) {
+                clientX = event.touches[0].clientX;
+                clientY = event.touches[0].clientY;
+                event.preventDefault();
+            } else {
+                clientX = event.clientX;
+                clientY = event.clientY;
+            }
+            
+            mouse.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+
+            raycaster.setFromCamera(mouse, camera);
+
+            const intersects = raycaster.intersectObject(earthSphere);
+            
+            if (intersects.length > 0) {
+                const point = intersects[0].point;
+                
+                const localPoint = earthGroup.worldToLocal(point.clone());
+                
+                const lat = 90 - Math.acos(localPoint.y / sphereRadius) * 180 / Math.PI;
+                let lng = Math.atan2(localPoint.z, localPoint.x) * 180 / Math.PI;
+                
+                if (lng > 180) lng -= 360;
+                if (lng < -180) lng += 360;
+                
+                let bestCountry = null;
+                let bestDistance = Infinity;
+                targetCountries.forEach(c => {
+                    const dLat = c.lat - lat;
+                    let dLng = c.lng - lng;
+                    if (dLng > 180) dLng -= 360;
+                    if (dLng < -180) dLng += 360;
+                    const d = Math.sqrt(dLat*dLat + dLng*dLng);
+                    if (d < bestDistance) {
+                        bestDistance = d;
+                        bestCountry = c.nameAr;
+                    }
+                });
+                
+                if (bestCountry && bestDistance < 40) {
+                    setSelectedCountry(bestCountry);
+                    showCountryInfo(bestCountry);
+                    
+                    document.querySelectorAll('.country-item').forEach(el => {
+                        if (el.dataset.name === bestCountry) {
+                            el.classList.add('selected');
+                        } else {
+                            el.classList.remove('selected');
+                        }
+                    });
+                    
+                } else {
+                    setSelectedCountry(null);
+                    document.getElementById('country-name').innerText = 'منطقة غير معروفة';
+                    document.getElementById('info-content').style.display = 'none';
+                    document.getElementById('no-info-content').style.display = 'block';
+                    document.getElementById('info-panel').classList.add('active');
+                    
+                    document.querySelectorAll('.country-item').forEach(el => el.classList.remove('selected'));
+                }
+            }
+        }
+
+        renderer.domElement.addEventListener('click', onClick);
+        renderer.domElement.addEventListener('touchstart', (e) => {
+            setTimeout(() => onClick(e), 50);
+        });
+        renderer.domElement.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+
+        function flyToCountry(lat, lng) {
+            const targetRotX = (90 - lat) * Math.PI / 180;
+            const targetRotY = -lng * Math.PI / 180;
+            
+            earthGroup.rotation.x = targetRotX;
+            earthGroup.rotation.y = targetRotY;
+        }
+
+        function setSelectedCountry(countryNameAr) {
+            if (countryNameAr === null) {
+                countryLinesMap.forEach(lines => {
+                    lines.forEach(line => line.material = goldMaterial);
+                });
+            } else {
+                countryLinesMap.forEach((lines, name) => {
+                    const materialToUse = (name === countryNameAr) ? greenMaterial : goldMaterial;
+                    lines.forEach(line => line.material = materialToUse);
+                });
+            }
+        }
+
+        function calculateRemainingTime(lat, lng) {
+            if (!lat || !lng) return '--';
+            
+            const now = new Date();
+            
+            const times = SunCalc.getTimes(now, lat, lng);
+            let sunset = times.sunset; 
+            
+            if (now > sunset) {
+                const tomorrow = new Date(now);
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                const tomorrowTimes = SunCalc.getTimes(tomorrow, lat, lng);
+                sunset = tomorrowTimes.sunset;
+            }
+            
+            const diffMs = sunset - now;
+            if (diffMs <= 0) return '❌'; 
+            
+            const totalMinutes = Math.floor(diffMs / (1000 * 60));
+            const hours = Math.floor(totalMinutes / 60);
+            const minutes = totalMinutes % 60;
+            
+            return `${hours} ساعة و ${minutes} دقيقة`;
+        }
+
+        let currentCountry = null;
+
+        function updateRemainingTime() {
+            if (!currentCountry) return;
+            
+            const countryData = targetCountries.find(c => c.nameAr === currentCountry);
+            if (!countryData) return;
+            
+            const remaining = calculateRemainingTime(countryData.lat, countryData.lng);
+            document.getElementById('remaining-time').innerHTML = `المتبقي لأذان المغرب: <span style="color:#ffd700;">${remaining}</span>`;
+        }
+
+        setInterval(updateRemainingTime, 60000);
+
+        function showCountryInfo(countryNameAr) {
+            const data = getRamadanInfo(countryNameAr);
+            const infoContent = document.getElementById('info-content');
+            const noInfoContent = document.getElementById('no-info-content');
+            
+            currentCountry = countryNameAr;
+            
+            if (data) {
+                document.getElementById('country-name').innerText = countryNameAr;
+                document.getElementById('ramadan-start').innerHTML = `بداية شهر رمضان: <span style="color:#ffd700;">${data.start}</span>`;
+                document.getElementById('ramadan-end').innerHTML = `نهاية شهر رمضان: <span style="color:#ffd700;">${data.end}</span>`;
+                
+                const muslimSpan = data.muslim ? '<span class="muslim-yes">نعم</span>' : '<span class="muslim-no">لا</span>';
+                document.getElementById('muslim-status').innerHTML = `دولة مسلمة: ${muslimSpan}`;
+                
+                const countryData = targetCountries.find(c => c.nameAr === countryNameAr);
+                if (countryData) {
+                    const remaining = calculateRemainingTime(countryData.lat, countryData.lng);
+                    document.getElementById('remaining-time').innerHTML = `الوقت المتبقي لأذان المغرب: <span style="color:#ffd700;">${remaining}</span>`;
+                } else {
+                    document.getElementById('remaining-time').innerHTML = 'المتبقي لأذان المغرب: --';
+                }
+                
+                infoContent.style.display = 'block';
+                noInfoContent.style.display = 'none';
+            } else {
+                document.getElementById('country-name').innerText = countryNameAr;
+                document.getElementById('remaining-time').innerHTML = 'المتبقي لأذان المغرب: --';
+                infoContent.style.display = 'none';
+                noInfoContent.style.display = 'block';
+            }
+            
+            document.getElementById('info-panel').classList.add('active');
+        }
+
+        const toggleListBtn = document.getElementById('toggle-list-btn');
+        const listContainer = document.getElementById('country-list-container');
+        toggleListBtn.addEventListener('click', () => {
+            listContainer.classList.toggle('hidden');
+        });
+
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            if (!isDraggingJoystick) {
+                earthGroup.rotation.y += autoRotateSpeed;
+            }
+            
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        setTimeout(() => {
+            document.getElementById('loading').style.opacity = '0';
+            setTimeout(() => document.getElementById('loading').style.display = 'none', 500);
+        }, 8000);
+    </script>
+</body>
+</html>
